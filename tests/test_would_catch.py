@@ -210,6 +210,10 @@ class ReadingRunnerOutput(unittest.TestCase):
             "# tests 6\n# pass 6\n# fail 0": (6, 0),
             "Tests:       1 failed, 3 passed, 4 total": (4, 1),
             "     Tests  1 failed | 3 passed (4)": (4, 1),
+            "test result: FAILED. 3 passed; 1 failed; 0 ignored\n"
+            "test result: ok. 2 passed; 0 failed; 0 ignored": (6, 1),
+            "ok  \texample.com/a\t0.012s\nFAIL\texample.com/b\t0.034s": (2, 1),
+            "ok  \texample.com/a\t(cached)": (1, 0),
             "nothing to see": (None, None),
         }
         for text, expected in cases.items():

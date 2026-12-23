@@ -14,11 +14,11 @@ Coverage shows which lines ran. This shows whether your tests notice your own ol
 
 ## A real run
 
-On [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) at `7b30e95`, on its four
-`fix:` commits ([full output](examples/real-run.md)):
+On [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) at `7b30e95`, on all five
+`fix:` and `fix(...)` commits up to it ([full output](examples/real-run.md)):
 
-- **1 caught, 0 missed, 3 could not apply** (those three changed only tests, Markdown, CI or version
-  numbers). One bug is a demonstration, not a score.
+- **1 caught, 0 missed, 4 could not apply** (three changed only tests, Markdown, CI or version
+  numbers; one no longer reverses). One bug is a demonstration, not a score.
 - The same fix read **missed** when the command left out the Python tests, with a note that the tests
   never loaded the changed files.
 
@@ -36,7 +36,8 @@ python3 plugins/test-effectiveness-auditor/scripts/would_catch.py \
 It needs a suite that is green on `HEAD`. It works in temporary git worktrees and does not edit your
 files. It does not install dependencies. If your package is installed in editable mode, point the
 command at the worktree (for example `PYTHONPATH=src:. pytest -q`), or every bug will read as missed.
-It reads the summaries of pytest, unittest, node --test, jest, vitest, cargo and go.
+It reads the summaries of unittest and `node --test` (both run for real here), and of pytest, jest,
+vitest, cargo and go (checked only against sample summary lines).
 
 ## Install
 
