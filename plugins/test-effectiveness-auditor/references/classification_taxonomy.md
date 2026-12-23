@@ -1,37 +1,26 @@
 # Incident classification taxonomy
 
-Classifications produced by Phase 4 of the audit. Apply the first rule that matches, in order.
+`scripts/would_catch.py` gives each past fix a verdict: `caught`, `missed`, `could_not_apply` or
+`could_not_check`. This page says how to read them.
 
-## `unrunnable`
+## `could_not_apply` and `could_not_check`
 
-The test suite did not execute to completion at the pre-fix SHA. Examples:
+Neither is a judgement on the tests. Report the counts and leave both out of the rate.
 
-- Collection-time `ImportError` because a dependency is not installed in the current Python
-- `conftest.py` requires an environment variable that isn't set (e.g. service credentials)
-- Timeout before the suite produces a summary line
-- Tests hit a network service the replay environment can't reach
-- Test command was never valid at that SHA (pre-dates the project's test setup)
+- `could_not_apply`: the fix changed only tests, Markdown, CI or version numbers; or its lines (or
+  the lines next to them) changed since; or undoing it changes nothing.
+- `could_not_check`: timeout; tests that cannot load (missing dependency, import or build error);
+  no tests ran; fewer tests ran than on unchanged code.
 
-`unrunnable` is NOT a negative judgment on the test suite — it's a data-quality note. Count these separately and exclude from the catch-rate denominator. A report with 4/8 unrunnable is flagging an environmental gap, not a test-quality gap.
+Many `could_not_check` means an environment problem, not a test problem.
 
 ## `caught`
 
-Both conditions true:
-1. Suite exited nonzero at the pre-fix SHA
-2. At least one failing test name, failing test file path, or failure message textually references the buggy area
+A test failed with the bug put back. Read the failing names. If the failing tests have nothing to do
+with the fix (compare the commit subject, the changed files and any write-up), use `ambiguous`.
 
-"Textually references" means: conservative substring match against any of
-- the fix commit's subject line
-- the fix commit's modified file paths (component names)
-- the write-up's title or key terms (from `docs/findings/*` etc.)
+## `gap_testable` (a missed bug a test could express)
 
-Example: commit `fix: mask_zero_injection in bsts fit`, failed test `tests/test_mask_mode_propagation.py::test_zero_injection_raises` — the token "mask" and "zero_injection" appear in both. Classify `caught`.
-
-Counter-example: suite fails at pre-fix SHA, but the failure is in `test_unrelated_thing.py` with no textual overlap to the fix. Downgrade to `ambiguous` and let a human re-classify.
-
-## `gap_testable`
-
-Suite exited 0 (all green) at the pre-fix SHA, AND the incident is of a kind that unit or integration tests could plausibly express. Indicators:
 - Logic errors in a pure function
 - Data-transformation bugs (wrong filter, off-by-one, missing NULL handling)
 - API contract mismatch between two internal modules
@@ -40,9 +29,8 @@ Suite exited 0 (all green) at the pre-fix SHA, AND the incident is of a kind tha
 
 These are the actionable entries for the gap backlog.
 
-## `gap_hard`
+## `gap_hard` (a missed bug that unit tests are poorly placed to catch)
 
-Suite exited 0, but the bug is fundamentally hard to catch via unit/integration tests. Indicators:
 - Upstream data schema change in an external system
 - Third-party API contract change or behavior change
 - Cloud infra config drift (secret rotation, IAM change, missing VPC route)
@@ -55,12 +43,8 @@ Edge case: a bug triggered by external data drift MAY be catchable by a test tha
 
 ## `ambiguous`
 
-Suite failed at pre-fix SHA, but:
-- The failures are in unrelated tests (pre-existing flakes, environment issues)
-- OR only one test failed but its failure message doesn't textually match the incident
-- OR the log shows collection errors mixed with real failures and the signal is unclear
-
-Do not count these as caught or gap. Surface them in the report under "incidents requiring manual review" so a human can decide.
+A test failed, but not clearly because of the bug: a flaky test, or an unrelated part of the
+project. Do not count it as caught or missed. List it for a person to decide.
 
 ## Method 2 (CI history) sub-classifications
 
@@ -89,8 +73,8 @@ Failure caused by CI runner, base image, secret rotation, external service outag
 ## Reporting convention
 
 In the audit report, present Method 1 counts and rate:
-- **Effective catch rate** = `caught / (caught + gap_testable + gap_hard + ambiguous)`
-- Exclude `unrunnable` from the denominator; report `unrunnable` count separately
+- **Catch rate** = `caught / (caught + gap_testable + gap_hard)`
+- Report `ambiguous`, `could_not_apply` and `could_not_check` as separate counts
 
 For Method 2:
 - **Effective CI catch rate** = `real_catch / (real_catch + author_hygiene + flake + infra)`

@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-test-effectiveness-auditor",
-  "description": "Single-plugin marketplace for test-effectiveness-auditor — quantitatively measure how helpful a project's automated tests are at catching real bugs. Also bundled in wan-huiyan/claude-ecosystem-hygiene as the 'measure project quality' companion to claude-code-ab-harness.",
+  "description": "Single-plugin marketplace for test-effectiveness-auditor: would today's tests catch this bug if it came back? Also listed in wan-huiyan/claude-ecosystem-hygiene.",
   "owner": {
     "name": "wan-huiyan"
   },
@@ -9,8 +9,8 @@
     {
       "name": "test-effectiveness-auditor",
       "source": "./plugins/test-effectiveness-auditor",
-      "description": "Quantitatively measure how effective a project's automated test suite is at catching real bugs, by replaying historical incidents at pre-fix commits and classifying CI failure history",
-      "version": "1.0.0"
+      "description": "Would today's tests catch an old bug if it came back? Undoes the production part of past fixes on current code, runs the suite, and reports caught, missed or could-not-apply; also reviews CI failure history.",
+      "version": "2.0.0"
     }
   ]
 }

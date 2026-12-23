@@ -3,8 +3,8 @@
 # project's test command, and emit a JSON result record.
 #
 # Exits 0 on successful data collection regardless of whether the tests
-# passed or failed — the failure signal IS the data we want. Exit nonzero
-# only on infrastructure error (could not create worktree, etc).
+# passed or failed — the failure signal IS the data we want. Exit 2 when
+# nothing was run (bad arguments, could not create the worktree).
 #
 # Usage:
 #   replay_incident.sh \
@@ -58,9 +58,9 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 if ! git -C "$PROJECT" worktree add -f --detach "$WT" "$PRE_FIX_SHA" >/dev/null 2>&1; then
-  echo "{\"incident_id\":\"$INCIDENT_ID\",\"status\":\"worktree_failed\",\"pre_fix_sha\":\"$PRE_FIX_SHA\"}" \
-       ${OUTPUT:+> "$OUTPUT"}
-  exit 0
+  RECORD="{\"incident_id\":\"$INCIDENT_ID\",\"status\":\"worktree_failed\",\"pre_fix_sha\":\"$PRE_FIX_SHA\"}"
+  if [[ -n "$OUTPUT" ]]; then echo "$RECORD" > "$OUTPUT"; else echo "$RECORD"; fi
+  exit 2
 fi
 
 # Use perl to timebox — macOS `timeout(1)` is not universally installed.
