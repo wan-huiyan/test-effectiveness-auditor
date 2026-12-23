@@ -118,9 +118,13 @@ def run_tests(command, cwd, timeout):
     except subprocess.TimeoutExpired:
         return None, ""
     finally:
-        if p.poll() is None:
+        # The whole group, even when the shell itself has ended: a server or watcher the
+        # tests started would otherwise keep running in a worktree that is about to go.
+        try:
             os.killpg(p.pid, signal.SIGKILL)
-            p.communicate()
+        except (ProcessLookupError, PermissionError):
+            pass
+        p.communicate()
 
 
 class Worktree:
@@ -224,6 +228,8 @@ def check_fix(args, project, fix, base_ran, base_output):
 
 def audit(args):
     project = os.path.abspath(args.project)
+    if not os.path.isdir(project):
+        raise Refused(f"no such folder: {project}")
     git(project, "rev-parse", "--show-toplevel")
     fixes = []
     for given in args.fix:

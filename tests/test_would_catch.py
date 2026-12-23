@@ -165,6 +165,19 @@ class CouldNotCheck(unittest.TestCase):
     def test_timeout(self):
         self.assert_refused(self.run_with("sleep 5", "--timeout", "1"), "timed out")
 
+    def test_a_process_the_tests_left_running_is_stopped(self):
+        pid_file = os.path.join(self.tmp.name, "pid")
+        self.assert_refused(
+            self.run_with(f"sleep 60 & echo $! > '{pid_file}'; {TESTS}", "--timeout", "3"), "timed out")
+        with open(pid_file) as f:
+            pid = f.read().strip()
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        self.assertIn(state[:1], ("", "Z"), f"process {pid} is still running")
+
+    def test_project_folder_that_does_not_exist(self):
+        self.repo = os.path.join(self.tmp.name, "nowhere")
+        self.assert_refused(self.run_with(TESTS), "no such folder")
+
     def test_missing_tool(self):
         self.assert_refused(self.run_with("no-such-test-runner"), "fails before anything is undone")
 

@@ -77,7 +77,8 @@ De-duplicate: a single incident often has a write-up AND a fix commit AND an iss
 
 A result belongs to one HEAD and one test command. If
 `~/Documents/<project>_test_effectiveness.json` exists with the same `head` and `test_command`,
-reuse it and run only the fixes it does not list. Otherwise run them all again.
+reuse it and run only the fixes it does not list, with `--json` set to a second file: the script
+overwrites the file it is given. Otherwise run them all again.
 
 ### Phase 2: Select the fixes to put back
 
