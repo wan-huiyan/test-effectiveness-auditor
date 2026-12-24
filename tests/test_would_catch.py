@@ -44,6 +44,9 @@ def build(repo):
         "text.py": "def shout(s):\n    return s\n",
         "pad.py": "def pad(s):\n    return s\n",
         "unused.py": "FLAG = 0\n",
+        "note.py": "# the frist one\nONE = 1\n",
+        "doc.py": 'def two():\n    """Retruns two."""\n    return 2\n',
+        "usage.py": 'def run():\n    """Runs teh job."""\n',
         "tests/__init__.py": "",
         "tests/test_calc.py": BASE_TEST,
         "tests/test_text.py": "import unittest\nimport text\nimport pad\n\n\nclass T(unittest.TestCase):\n"
@@ -71,6 +74,17 @@ def build(repo):
     })
     # A file no test ever imports.
     fixes["never_loaded"] = commit(repo, "fix: flag", {"unused.py": "FLAG = 1\n"})
+    # Only a comment changed: there is no bug to put back.
+    fixes["comment_only"] = commit(repo, "fix: comment typo", {"note.py": "# the first one\nONE = 1\n"})
+    # Only a docstring changed, and no test reads it.
+    fixes["docstring_only"] = commit(repo, "fix: docstring typo", {
+        "doc.py": 'def two():\n    """Returns two."""\n    return 2\n'})
+    # Only a docstring changed, but it is the help text and a test reads it.
+    fixes["help_text"] = commit(repo, "fix: help text", {
+        "usage.py": 'def run():\n    """Runs the job."""\n',
+        "tests/test_usage.py": "import unittest\nimport usage\n\n\nclass T(unittest.TestCase):\n"
+                               "    def test_help(self):\n        self.assertEqual(usage.run.__doc__, 'Runs the job.')\n",
+    })
     return fixes
 
 
@@ -123,6 +137,17 @@ class Fixture(unittest.TestCase):
     def test_a_file_no_test_loads_is_said_so(self):
         self.assertEqual(self.verdict("never_loaded"), "missed")
         self.assertIn("never loaded", self.by["never_loaded"]["note"])
+
+    def test_a_comment_only_change_is_not_a_missed_bug(self):
+        self.assertEqual(self.verdict("comment_only"), "could_not_apply", self.by["comment_only"])
+        self.assertIn("only comments", self.by["comment_only"]["note"])
+
+    def test_a_docstring_only_change_that_passes_is_not_called_missed(self):
+        self.assertEqual(self.verdict("docstring_only"), "could_not_check", self.by["docstring_only"])
+        self.assertIn("docstrings", self.by["docstring_only"]["note"])
+
+    def test_a_docstring_a_test_reads_is_still_caught(self):
+        self.assertEqual(self.verdict("help_text"), "caught", self.by["help_text"])
 
     def test_the_project_is_left_as_it_was(self):
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")

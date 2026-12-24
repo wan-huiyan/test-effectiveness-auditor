@@ -23,6 +23,7 @@ Exit 0 at least one fix was caught or missed. Exit 2 no verdict: see the message
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import json
 import os
@@ -168,6 +169,41 @@ def split_fix(project, fix, excludes):
     return undo, leave
 
 
+def python_shape(source, docstrings):
+    """The code of a Python file without comments or layout, and without docstrings if asked."""
+    tree = ast.parse(source)
+    if not docstrings:
+        for node in ast.walk(tree):
+            body = getattr(node, "body", None)
+            if (isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                    and body and isinstance(body[0], ast.Expr)
+                    and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str)):
+                node.body = body[1:]
+    return ast.dump(tree)
+
+
+def only_words_differ(project, tree):
+    """'comments' or 'docstrings' if the undo changed nothing else in any file, otherwise ''."""
+    paths = git(tree, "diff", "--no-renames", "--name-only", "-z", "HEAD").stdout.decode().split("\0")
+    kind = "comments"
+    for path in filter(None, paths):
+        full = os.path.join(tree, path)
+        before = git(tree, "show", f"HEAD:{path}", check=False)
+        if not path.endswith(".py") or before.returncode != 0 or not os.path.isfile(full):
+            return ""
+        with open(full, "rb") as fh:
+            after = fh.read()
+        try:
+            if python_shape(before.stdout, True) == python_shape(after, True):
+                continue
+            if python_shape(before.stdout, False) != python_shape(after, False):
+                return ""
+        except (SyntaxError, ValueError):  # not Python this interpreter can read
+            return ""
+        kind = "docstrings"
+    return kind
+
+
 def failing_names(text):
     found = re.findall(r"^(?:FAILED|FAIL:|ERROR:|✖) +(.+?)(?: \([\d.]+ms\))?$", text, re.M)
     return sorted({n.strip() for n in found
@@ -196,6 +232,9 @@ def check_fix(args, project, fix, base_ran, base_output):
             return verdict("could_not_apply", "those lines, or lines next to them, have changed since")
         if git(tree, "diff", "--quiet", "HEAD", check=False).returncode == 0:
             return verdict("could_not_apply", "undoing it changes nothing on today's code")
+        words = only_words_differ(project, tree)
+        if words == "comments":
+            return verdict("could_not_apply", "undoing it changes only comments or layout")
         code, out = run_tests(args.test_command, tree, args.timeout)
         if code is None:
             return verdict("could_not_check", "the tests timed out")
@@ -214,6 +253,10 @@ def check_fix(args, project, fix, base_ran, base_output):
             return verdict("could_not_check", "the command failed but no test did")
         if not args.exit_code_only and ran < base_ran:
             return verdict("could_not_check", f"only {ran} tests ran, {base_ran} before")
+
+        if words == "docstrings":
+            return verdict("could_not_check", "the tests pass, but only docstrings differ: that is a "
+                                              "bug only if users see the text")
 
         # Passed. Break the same files on purpose: if that passes too, nothing loads them.
         broken = [p for p in undo if p.endswith(CODE) and os.path.isfile(os.path.join(tree, p))]

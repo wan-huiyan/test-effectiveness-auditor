@@ -3,7 +3,7 @@ name: test-effectiveness-auditor
 description: "Would today's tests catch an old bug if it came back? Undoes the production part of past fixes on current code and runs the suite. Use this skill when: (1) the user asks 'how good are our tests?', 'do our tests actually catch bugs?', 'would we catch this bug again?', 'measure test effectiveness', or 'audit our test suite'; (2) a team has anecdotal impressions about test quality but no data; (3) before investing in more tests, to identify which gaps matter most; (4) after an incident slipped through CI, to understand whether the test suite should have caught it; (5) when evaluating whether a CI pipeline is paying for itself. Produces a report at ~/Documents/<project>_test_effectiveness_audit.md with caught / missed / could-not-apply counts, a classified gap list, and targeted recommendations. Read-only relative to project source — does not modify code or auto-write tests."
 ---
 
-# Test Effectiveness Auditor v2.0
+# Test Effectiveness Auditor v2.0.1
 
 Answers one question: **would today's tests catch this bug if it came back?** Coverage says
 which lines ran, not whether any test would fail if they were wrong. This audit takes bugs the
@@ -118,8 +118,8 @@ the suite. The user's working tree is not touched. Uncommitted changes are not t
 |---|---|
 | `caught` | a test failed |
 | `missed` | every test still passed. A note says if the tests never even loaded the changed files |
-| `could_not_apply` | the fix cannot be undone: those lines, or lines next to them, changed since; or it changed no production file |
-| `could_not_check` | timeout, tests could not load, no tests ran, or fewer ran than before |
+| `could_not_apply` | the fix cannot be undone: those lines, or lines next to them, changed since; or it changed no production file, or (Python) only comments or layout |
+| `could_not_check` | timeout, tests could not load, no tests ran, or fewer ran than before; or (Python) the tests passed and only docstrings differ |
 
 Before trusting the numbers:
 
@@ -127,6 +127,9 @@ Before trusting the numbers:
 - **Editable installs.** If the package is installed with `pip install -e`, the tests may import
   the real checkout, not the worktree, and everything reads `missed`. Use a command that points at
   the worktree, for example `PYTHONPATH=src:. pytest -q`. The script does not install anything.
+- **A miss that is not a bug.** A "fix" commit can be a typo, a type hint or a line wrap. Read the
+  diff of every `missed` before calling it a gap. The script sets aside comment-only and
+  docstring-only changes in Python; it cannot see the others.
 - **Files you would not call production** (generated files, fixtures in odd places): add
   `--exclude 'pattern'`.
 - **Runner not recognised** (it reads pytest, unittest, node --test, jest, vitest, cargo, go):
@@ -260,6 +263,8 @@ See each script's header comment for full usage.
 
 ## Version history
 
+- v2.0.1 (2026-12-24): a Python fix that changed only comments is now `could_not_apply`, and one
+  that changed only docstrings is `could_not_check` when the tests pass. Both read `missed` before.
 - v2.0.0 (2026-12-23): the main method now puts old bugs back into current code
   (`scripts/would_catch.py`) instead of running old tests on old code. `replay_incident.sh`
   now exits 2, not 0, when it cannot create its worktree.
