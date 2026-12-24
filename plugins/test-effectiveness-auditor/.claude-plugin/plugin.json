@@ -1,7 +1,7 @@
 {
   "name": "test-effectiveness-auditor",
   "description": "Would today's tests catch an old bug if it came back? Undoes the production part of past fixes on current code, runs the suite, and reports caught, missed or could-not-apply; also reviews CI failure history.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": {
     "name": "Huiyan Wan"
   },

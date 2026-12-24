@@ -8,9 +8,11 @@
 Neither is a judgement on the tests. Report the counts and leave both out of the rate.
 
 - `could_not_apply`: the fix changed only tests, Markdown, CI or version numbers; or its lines (or
-  the lines next to them) changed since; or undoing it changes nothing.
+  the lines next to them) changed since; or undoing it changes nothing, or (Python) only comments
+  or layout.
 - `could_not_check`: timeout; tests that cannot load (missing dependency, import or build error);
-  no tests ran; fewer tests ran than on unchanged code.
+  no tests ran; fewer tests ran than on unchanged code; or (Python) the tests passed and only
+  docstrings differ, which is a bug only if users see that text.
 
 Many `could_not_check` means an environment problem, not a test problem.
 
