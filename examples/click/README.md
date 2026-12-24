@@ -77,6 +77,7 @@ and these are reported apart from the ten.
 - Caught 9, missed 3, could not apply 26, could not check 2.
 - **All 9 catches come from a test file that the fix itself changed.** The replay mostly
   confirms that click's fixes arrive with tests. The rows to read are the misses.
+- Rows 18 and 19 are the same patch committed twice, so the 9 catches are 8 different fixes.
 - Most old fixes no longer reverse: 8 of the oldest ten could not be applied.
 - One miss changes behaviour: number 22, a fix to how `open_url(..., locate=True)` passes a path
   with spaces to Explorer on Windows. That commit changed one line and no test.
@@ -116,8 +117,8 @@ SITE=$(../venv/bin/python -c "import site; print(site.getsitepackages()[0])")
 mkdir "$SITE/click-9.0.0.dev.dist-info"
 printf 'Metadata-Version: 2.1\nName: click\nVersion: 9.0.0.dev\n' > "$SITE/click-9.0.0.dev.dist-info/METADATA"
 TEST_COMMAND="PYTHONPATH=src $PWD/../venv/bin/python -m pytest -q -p no:cacheprovider"
-FIXES=$(python3 /path/to/pick_fixes.py 40 | cut -f1 | sed 's/^/--fix /')
-python3 /path/to/would_catch.py --project . --test-command "$TEST_COMMAND" $FIXES
+python3 /path/to/pick_fixes.py 40 | cut -f1 | sed 's/^/--fix /' |
+  xargs python3 /path/to/would_catch.py --project . --test-command "$TEST_COMMAND"
 ```
 
 The unchanged suite passed (2,681 tests) each time the tool started. click deselects its stress

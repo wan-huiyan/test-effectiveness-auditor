@@ -21,10 +21,10 @@ its code, picked by a rule written down before looking:
 |---|---|---|---|
 | 3 | 2 | 5 | 0 |
 
-Neither of the two misses changes what the program does. Walking further back by the same rule (40
-commits in all: 9 caught, 3 missed, 26 could not apply, 2 could not check) found one real gap, in
-how a Windows-only path is passed to Explorer. All nine catches came from tests shipped with the
-fix. [The tables, the new test as a patch, and how to run it again](examples/click/README.md).
+Neither of the two misses changes what the program does. After seeing those ten we decided
+to walk further back by the same rule (40 commits in all: 9 caught, 3 missed, 26 could not apply, 2
+could not check). That found one real gap, in how a Windows-only path is passed to Explorer. All nine
+catches came from tests shipped with the fix, and two of the nine are one patch committed twice. [The tables, the new test as a patch, and how to run it again](examples/click/README.md).
 
 A smaller run on [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) shows what happens
 when the test command leaves a suite out: the same fix reads **missed**, with a note that the tests
