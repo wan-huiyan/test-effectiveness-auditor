@@ -8,19 +8,27 @@ part of it on today's code, runs your tests, and reports:
 
 | caught | missed | could not apply | could not check |
 |---|---|---|---|
-| a test failed | the bug is back and every test passes | the fix no longer reverses cleanly, or it changed no code | timeout, tests that cannot load, no tests ran |
+| a test failed | the bug is back and every test passes | the fix no longer reverses cleanly, or it changed no code | timeout, tests that cannot load, no tests ran, or only docstrings differ |
 
 Coverage shows which lines ran. This shows whether your tests notice your own old bugs.
 
 ## A real run
 
-On [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) at `7b30e95`, on all five
-`fix:` and `fix(...)` commits up to it ([full output](examples/real-run.md)):
+On [`pallets/click`](https://github.com/pallets/click), on the ten newest "fix" commits that change
+its code, picked by a rule written down before looking:
 
-- **1 caught, 0 missed, 4 could not apply** (three changed only tests, Markdown, CI or version
-  numbers; one no longer reverses). One bug is a demonstration, not a score.
-- The same fix read **missed** when the command left out the Python tests, with a note that the tests
-  never loaded the changed files.
+| caught | missed | could not apply | could not check |
+|---|---|---|---|
+| 3 | 2 | 5 | 0 |
+
+Neither of the two misses changes what the program does. Walking further back by the same rule (40
+commits in all: 9 caught, 3 missed, 26 could not apply, 2 could not check) found one real gap, in
+how a Windows-only path is passed to Explorer. All nine catches came from tests shipped with the
+fix. [The tables, the new test as a patch, and how to run it again](examples/click/README.md).
+
+A smaller run on [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) shows what happens
+when the test command leaves a suite out: the same fix reads **missed**, with a note that the tests
+never loaded the changed files ([output](examples/real-run.md)).
 
 The script's own tests build a small repository with one fix for each outcome:
 `python3 -m unittest discover -s tests`.
@@ -36,8 +44,8 @@ python3 plugins/test-effectiveness-auditor/scripts/would_catch.py \
 It needs a suite that is green on `HEAD`. It works in temporary git worktrees and does not edit your
 files. It does not install dependencies. If your package is installed in editable mode, point the
 command at the worktree (for example `PYTHONPATH=src:. pytest -q`), or every bug will read as missed.
-It reads the summaries of unittest and `node --test` (both run for real here), and of pytest, jest,
-vitest, cargo and go (checked only against sample summary lines).
+It reads the summaries of unittest, `node --test` and pytest (all three run for real here), and of
+jest, vitest, cargo and go (checked only against sample summary lines).
 
 ## Install
 
@@ -88,6 +96,8 @@ It never edits your code or writes tests. You decide which gaps to close.
 - Old fixes often cannot be undone on current code, so some bugs cannot be judged.
 - A fix that shipped with its own test will usually read as caught. The misses are the useful rows.
 - Only bugs that were fixed in a commit can be put back.
+- A "fix" commit can be a typo, a type hint or a line wrap. Read the diff of a miss before calling
+  it a gap; the script sets aside only Python comment and docstring changes.
 - The CI history step needs `gh` (GitHub) or `gcloud` (Cloud Build) access.
 - This is not mutation testing. For planted, artificial faults use a tool such as
   [mutmut](https://github.com/boxed/mutmut).
@@ -99,6 +109,8 @@ It never edits your code or writes tests. You decide which gaps to close.
 
 ## Version History
 
+- v2.0.1 (2026-12-24): a fix that changed only Python comments or docstrings no longer reads
+  `missed`. Found by running the tool on click.
 - v2.0.0 (2026-12-23): the main method now puts old bugs back into current code
   (`scripts/would_catch.py`). The old method, running old tests on old code, mostly showed that
   bugs which got through had got through. `replay_incident.sh` now exits 2 when it cannot create

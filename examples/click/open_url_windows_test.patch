@@ -1,0 +1,27 @@
+diff --git a/tests/test_open_url_windows.py b/tests/test_open_url_windows.py
+new file mode 100644
+index 0000000..4585648
+--- /dev/null
++++ b/tests/test_open_url_windows.py
+@@ -0,0 +1,21 @@
++"""``open_url(..., locate=True)`` on Windows hands the path to Explorer on its own.
++
++Runs on any platform: the platform flags and ``subprocess.call`` are replaced.
++"""
++
++import subprocess
++
++from click import _termui_impl
++
++
++def test_locate_passes_a_path_with_spaces_as_its_own_argument(monkeypatch):
++    calls = []
++    monkeypatch.setattr(_termui_impl.sys, "platform", "win32")
++    monkeypatch.setattr(_termui_impl, "WIN", True)
++    monkeypatch.setattr(subprocess, "call", lambda args: calls.append(args) or 0)
++
++    assert _termui_impl.open_url(r"C:\My Files\report.txt", locate=True) == 0
++
++    # Joined into one argument, the whole of "/select,C:\My Files\report.txt" would be
++    # quoted on the command line, not only the path.
++    assert calls == [["explorer", "/select,", r"C:\My Files\report.txt"]]
