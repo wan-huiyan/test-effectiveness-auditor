@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-test-effectiveness-auditor",
-  "description": "Single-plugin marketplace for test-effectiveness-auditor: would today's tests catch this bug if it came back? Also listed in wan-huiyan/claude-ecosystem-hygiene.",
+  "description": "Single-plugin marketplace for test-effectiveness-auditor: would today's tests catch this bug if it came back?",
   "owner": {
     "name": "wan-huiyan"
   },

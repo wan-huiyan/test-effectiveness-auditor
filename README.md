@@ -59,17 +59,6 @@ Run the two commands one at a time:
 /plugin install test-effectiveness-auditor@wan-huiyan-test-effectiveness-auditor
 ```
 
-It is also listed in the [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene)
-marketplace:
-
-```
-/plugin marketplace add wan-huiyan/claude-ecosystem-hygiene
-```
-
-```
-/plugin install test-effectiveness-auditor@claude-ecosystem-hygiene
-```
-
 Or copy the skill by hand:
 
 ```bash
@@ -105,7 +94,7 @@ It never edits your code or writes tests. You decide which gaps to close.
 ## Related
 
 - [memory-hygiene](https://github.com/wan-huiyan/memory-hygiene): clean up Claude Code's persistent memory
-- [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene): audit your Claude Code setup; includes an A/B harness
+- [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene): audit your Claude Code setup; includes an A/B harness (archived)
 
 ## Version History
 
